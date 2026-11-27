@@ -14,12 +14,22 @@ export default function UsersDao() {
     model.findOne({ username, password });
   const updateUser = (userId: string, user: any) =>
     model.updateOne({ _id: userId }, { $set: user });
+  const findUsersByRole = (role: string) => model.find({ role });
+  const findUsersByPartialName = (partialName: string) => {
+    const escaped = partialName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = new RegExp(escaped, "i");
+    return model.find({
+      $or: [{ firstName: { $regex: regex } }, { lastName: { $regex: regex } }],
+    });
+  };
   const deleteUser = (userId: string) => model.deleteOne({ _id: userId });
   return {
     createUser,
     findAllUsers,
     findUserById,
     findUserByUsername,
+    findUsersByRole,
+    findUsersByPartialName,
     findUserByCredentials,
     updateUser,
     deleteUser,
