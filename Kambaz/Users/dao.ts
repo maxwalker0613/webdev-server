@@ -1,22 +1,20 @@
+import model from "./model";
 import { v4 as uuidv4 } from "uuid";
 
-export default function UsersDao(db: { users: any[] }) {
-  let { users } = db;
+export default function UsersDao() {
   const createUser = (user: any) => {
     const newUser = { ...user, _id: uuidv4() };
-    users = [...users, newUser];
-    return newUser;
+    return model.create(newUser);
   };
-  const findAllUsers = () => users;
-  const findUserById = (userId: string) => users.find((user) => user._id === userId);
+  const findAllUsers = () => model.find();
+  const findUserById = (userId: string) => model.findById(userId);
   const findUserByUsername = (username: string) =>
-    users.find((user) => user.username === username);
+    model.findOne({ username: username });
   const findUserByCredentials = (username: string, password: string) =>
-    users.find((user) => user.username === username && user.password === password);
+    model.findOne({ username, password });
   const updateUser = (userId: string, user: any) =>
-    (users = users.map((u) => (u._id === userId ? user : u)));
-  const deleteUser = (userId: string) =>
-    (users = users.filter((u) => u._id !== userId));
+    model.updateOne({ _id: userId }, { $set: user });
+  const deleteUser = (userId: string) => model.deleteOne({ _id: userId });
   return {
     createUser,
     findAllUsers,
