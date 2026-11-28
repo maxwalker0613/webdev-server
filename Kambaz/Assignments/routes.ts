@@ -1,17 +1,18 @@
 import type { Express, Request, Response } from "express";
 import AssignmentsDao from "./dao";
 
-export default function AssignmentRoutes(app: Express, db: any) {
-  const dao = AssignmentsDao(db);
+export default function AssignmentRoutes(app: Express) {
+  const dao = AssignmentsDao();
 
-  const findAssignmentsForCourse = (req: Request, res: Response) => {
+  const findAssignmentsForCourse = async (req: Request, res: Response) => {
     const courseId = req.params.courseId as string;
-    res.json(dao.findAssignmentsForCourse(courseId));
+    const assignments = await dao.findAssignmentsForCourse(courseId);
+    res.json(assignments);
   };
 
-  const findAssignmentById = (req: Request, res: Response) => {
+  const findAssignmentById = async (req: Request, res: Response) => {
     const assignmentId = req.params.assignmentId as string;
-    const assignment = dao.findAssignmentById(assignmentId);
+    const assignment = await dao.findAssignmentById(assignmentId);
     if (!assignment) {
       res.status(404).json({ message: `Unable to find Assignment with ID ${assignmentId}` });
       return;
@@ -19,21 +20,22 @@ export default function AssignmentRoutes(app: Express, db: any) {
     res.json(assignment);
   };
 
-  const createAssignmentForCourse = (req: Request, res: Response) => {
+  const createAssignmentForCourse = async (req: Request, res: Response) => {
     const courseId = req.params.courseId as string;
-    const assignment = { ...req.body, course: courseId };
-    res.json(dao.createAssignment(assignment));
+    const assignment = await dao.createAssignment({ ...req.body, course: courseId });
+    res.json(assignment);
   };
 
-  const deleteAssignment = (req: Request, res: Response) => {
+  const deleteAssignment = async (req: Request, res: Response) => {
     const assignmentId = req.params.assignmentId as string;
-    dao.deleteAssignment(assignmentId);
+    await dao.deleteAssignment(assignmentId);
     res.sendStatus(200);
   };
 
-  const updateAssignment = (req: Request, res: Response) => {
+  const updateAssignment = async (req: Request, res: Response) => {
     const assignmentId = req.params.assignmentId as string;
-    const assignment = dao.updateAssignment(assignmentId, req.body);
+    await dao.updateAssignment(assignmentId, req.body);
+    const assignment = await dao.findAssignmentById(assignmentId);
     if (!assignment) {
       res.status(404).json({ message: `Unable to update Assignment with ID ${assignmentId}` });
       return;
