@@ -39,10 +39,10 @@ if (process.env.SERVER_ENV !== "development") {
 app.use(session(sessionOptions));
 app.use(express.json());
 UserRoutes(app);
-CourseRoutes(app, db);
+CourseRoutes(app);
 ModuleRoutes(app);
 AssignmentRoutes(app, db);
-EnrollmentRoutes(app, db);
+EnrollmentRoutes(app);
 Hello(app);
 Lab5(app);
 app.listen(process.env.PORT || 4000);

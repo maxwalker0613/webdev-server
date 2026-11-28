@@ -2,9 +2,9 @@ import type { Express, Request, Response } from "express";
 import CoursesDao from "./dao";
 import EnrollmentsDao from "../Enrollments/dao";
 
-export default function CourseRoutes(app: Express, db: any) {
-  const dao = CoursesDao(db);
-  const enrollmentsDao = EnrollmentsDao(db);
+export default function CourseRoutes(app: Express) {
+  const dao = CoursesDao();
+  const enrollmentsDao = EnrollmentsDao();
 
   const findAllCourses = async (req: Request, res: Response) => {
     const courses = await dao.findAllCourses();
@@ -21,13 +21,20 @@ export default function CourseRoutes(app: Express, db: any) {
       }
       userId = currentUser._id;
     }
-    const courses = await dao.findCoursesForEnrolledUser(userId);
+    const courses = await enrollmentsDao.findCoursesForUser(userId);
     res.json(courses);
   };
 
   const findCourseById = async (req: Request, res: Response) => {
     const course = await dao.findCourseById(req.params.courseId as string);
     res.json(course);
+  };
+
+  const findUsersForCourse = async (req: Request, res: Response) => {
+    const users = await enrollmentsDao.findUsersForCourse(
+      req.params.courseId as string
+    );
+    res.json(users);
   };
 
   const createCourse = async (req: Request, res: Response) => {
@@ -37,12 +44,13 @@ export default function CourseRoutes(app: Express, db: any) {
       return;
     }
     const newCourse = await dao.createCourse(req.body);
-    enrollmentsDao.enrollUserInCourse(currentUser._id, newCourse._id);
+    await enrollmentsDao.enrollUserInCourse(currentUser._id, newCourse._id);
     res.json(newCourse);
   };
 
   const deleteCourse = async (req: Request, res: Response) => {
     const courseId = req.params.courseId as string;
+    await enrollmentsDao.unenrollAllUsersFromCourse(courseId);
     await dao.deleteCourse(courseId);
     res.sendStatus(200);
   };
@@ -60,6 +68,7 @@ export default function CourseRoutes(app: Express, db: any) {
 
   app.get("/api/courses", findAllCourses);
   app.get("/api/courses/:courseId", findCourseById);
+  app.get("/api/courses/:courseId/users", findUsersForCourse);
   app.get("/api/users/:userId/courses", findCoursesForEnrolledUser);
   app.post("/api/users/current/courses", createCourse);
   app.delete("/api/courses/:courseId", deleteCourse);
