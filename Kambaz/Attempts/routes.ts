@@ -93,7 +93,7 @@ export default function AttemptRoutes(app: Express) {
     }
     const attempt = await dao.findLastAttempt(quiz._id, user._id);
     const attemptsUsed = await dao.countAttempts(quiz._id, user._id);
-    const reveal = quiz.showCorrectAnswers !== "NEVER";
+    const reveal = Boolean(attempt) && quiz.showCorrectAnswers !== "NEVER";
     res.json({
       attempt,
       attemptsUsed,
