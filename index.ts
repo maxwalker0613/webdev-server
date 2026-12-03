@@ -9,6 +9,7 @@ import AssignmentRoutes from "./Kambaz/Assignments/routes";
 import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
 import Hello from "./Hello";
 import Lab5 from "./Lab5/index";
+import Lab6 from "./Lab6/index";
 import mongoose from "mongoose";
 
 const CONNECTION_STRING =
@@ -44,4 +45,5 @@ AssignmentRoutes(app);
 EnrollmentRoutes(app);
 Hello(app);
 Lab5(app);
+Lab6(app);
 app.listen(process.env.PORT || 4000);

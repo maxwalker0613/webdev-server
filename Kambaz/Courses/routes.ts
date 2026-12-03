@@ -66,7 +66,13 @@ export default function CourseRoutes(app: Express) {
     res.json(course);
   };
 
+  const createCourseRecord = async (req: Request, res: Response) => {
+    const course = await dao.createCourse(req.body);
+    res.json(course);
+  };
+
   app.get("/api/courses", findAllCourses);
+  app.post("/api/courses", createCourseRecord);
   app.get("/api/courses/:courseId", findCourseById);
   app.get("/api/courses/:courseId/users", findUsersForCourse);
   app.get("/api/users/:userId/courses", findCoursesForEnrolledUser);
