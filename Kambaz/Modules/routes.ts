@@ -1,5 +1,6 @@
 import type { Express, Request, Response } from "express";
 import ModulesDao from "./dao";
+import { requireFaculty } from "../Quizzes/access";
 
 export default function ModuleRoutes(app: Express) {
   const dao = ModulesDao();
@@ -11,18 +12,21 @@ export default function ModuleRoutes(app: Express) {
   };
 
   const createModuleForCourse = async (req: Request, res: Response) => {
+    if (!requireFaculty(req, res)) return;
     const courseId = req.params.courseId as string;
     const created = await dao.createModule({ ...req.body, course: courseId });
     res.json(created);
   };
 
   const deleteModule = async (req: Request, res: Response) => {
+    if (!requireFaculty(req, res)) return;
     const moduleId = req.params.moduleId as string;
     await dao.deleteModule(moduleId);
     res.sendStatus(200);
   };
 
   const updateModule = async (req: Request, res: Response) => {
+    if (!requireFaculty(req, res)) return;
     const moduleId = req.params.moduleId as string;
     await dao.updateModule(moduleId, req.body);
     const module = await dao.findModuleById(moduleId);

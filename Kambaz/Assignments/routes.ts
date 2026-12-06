@@ -1,5 +1,6 @@
 import type { Express, Request, Response } from "express";
 import AssignmentsDao from "./dao";
+import { requireFaculty } from "../Quizzes/access";
 
 export default function AssignmentRoutes(app: Express) {
   const dao = AssignmentsDao();
@@ -21,18 +22,21 @@ export default function AssignmentRoutes(app: Express) {
   };
 
   const createAssignmentForCourse = async (req: Request, res: Response) => {
+    if (!requireFaculty(req, res)) return;
     const courseId = req.params.courseId as string;
     const assignment = await dao.createAssignment({ ...req.body, course: courseId });
     res.json(assignment);
   };
 
   const deleteAssignment = async (req: Request, res: Response) => {
+    if (!requireFaculty(req, res)) return;
     const assignmentId = req.params.assignmentId as string;
     await dao.deleteAssignment(assignmentId);
     res.sendStatus(200);
   };
 
   const updateAssignment = async (req: Request, res: Response) => {
+    if (!requireFaculty(req, res)) return;
     const assignmentId = req.params.assignmentId as string;
     await dao.updateAssignment(assignmentId, req.body);
     const assignment = await dao.findAssignmentById(assignmentId);

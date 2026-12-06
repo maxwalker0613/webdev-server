@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import CoursesDao from "./dao";
 import EnrollmentsDao from "../Enrollments/dao";
+import { requireFaculty } from "../Quizzes/access";
 
 export default function CourseRoutes(app: Express) {
   const dao = CoursesDao();
@@ -38,6 +39,7 @@ export default function CourseRoutes(app: Express) {
   };
 
   const createCourse = async (req: Request, res: Response) => {
+    if (!requireFaculty(req, res)) return;
     const currentUser = req.session["currentUser"];
     if (!currentUser) {
       res.sendStatus(401);
@@ -49,6 +51,7 @@ export default function CourseRoutes(app: Express) {
   };
 
   const deleteCourse = async (req: Request, res: Response) => {
+    if (!requireFaculty(req, res)) return;
     const courseId = req.params.courseId as string;
     await enrollmentsDao.unenrollAllUsersFromCourse(courseId);
     await dao.deleteCourse(courseId);
@@ -56,6 +59,7 @@ export default function CourseRoutes(app: Express) {
   };
 
   const updateCourse = async (req: Request, res: Response) => {
+    if (!requireFaculty(req, res)) return;
     const courseId = req.params.courseId as string;
     await dao.updateCourse(courseId, req.body);
     const course = await dao.findCourseById(courseId);
